@@ -1,0 +1,392 @@
+import { useState, useEffect } from 'react';
+import { Play, Shield, Users, Clock, Star, Check, X, ArrowRight } from 'lucide-react';
+
+interface AnalysisResult {
+  errors: string[];
+  suggestions: string[];
+  score: number;
+}
+
+interface Exercise {
+  id: number;
+  title: string;
+  description: string;
+  difficulty: 'beginner' | 'intermediate' | 'advanced';
+  language: string;
+  starterCode: string;
+  solution: string;
+}
+
+interface Tutorial {
+  id: number;
+  title: string;
+  description: string;
+  duration: string;
+  level: 'beginner' | 'intermediate' | 'advanced';
+  language: string;
+}
+
+const CodeLearningPlatform = () => {
+  const [currentView, setCurrentView] = useState<'dashboard' | 'editor' | 'tutorials' | 'exercises'>('dashboard');
+  const [code, setCode] = useState<string>('// Write your code here\nfunction hello() {\n  console.log("Hello, world!");\n}');
+  const [analysisResult, setAnalysisResult] = useState<AnalysisResult | null>(null);
+  const [selectedExercise, setSelectedExercise] = useState<Exercise | null>(null);
+  const [selectedTutorial, setSelectedTutorial] = useState<Tutorial | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+
+  // Mock data for exercises
+  const exercises: Exercise[] = [
+    {
+      id: 1,
+      title: 'Hello World Function',
+      description: 'Create a function that prints "Hello, World!" to the console.',
+      difficulty: 'beginner',
+      language: 'JavaScript',
+      starterCode: 'function helloWorld() {\n  // Your code here\n}',
+      solution: 'function helloWorld() {\n  console.log("Hello, World!");\n}'
+    },
+    {
+      id: 2,
+      title: 'Array Sum',
+      description: 'Write a function that calculates the sum of all numbers in an array.',
+      difficulty: 'beginner',
+      language: 'JavaScript',
+      starterCode: 'function sumArray(arr) {\n  // Your code here\n}',
+      solution: 'function sumArray(arr) {\n  return arr.reduce((sum, num) => sum + num, 0);\n}'
+    },
+    {
+      id: 3,
+      title: 'Palindrome Checker',
+      description: 'Create a function that checks if a string is a palindrome.',
+      difficulty: 'intermediate',
+      language: 'JavaScript',
+      starterCode: 'function isPalindrome(str) {\n  // Your code here\n}',
+      solution: 'function isPalindrome(str) {\n  const cleanStr = str.toLowerCase().replace(/[^a-z0-9]/g, "");\n  return cleanStr === cleanStr.split("").reverse().join("");\n}'
+    }
+  ];
+
+  // Mock data for tutorials
+  const tutorials: Tutorial[] = [
+    {
+      id: 1,
+      title: 'JavaScript Basics',
+      description: 'Learn the fundamentals of JavaScript programming.',
+      duration: '2 hours',
+      level: 'beginner',
+      language: 'JavaScript'
+    },
+    {
+      id: 2,
+      title: 'Functional Programming',
+      description: 'Master functional programming concepts in JavaScript.',
+      duration: '3 hours',
+      level: 'intermediate',
+      language: 'JavaScript'
+    },
+    {
+      id: 3,
+      title: 'Async/Await Patterns',
+      description: 'Learn how to handle asynchronous operations in JavaScript.',
+      duration: '2.5 hours',
+      level: 'advanced',
+      language: 'JavaScript'
+    }
+  ];
+
+  const analyzeCode = () => {
+    setIsLoading(true);
+    // Simulate analysis
+    setTimeout(() => {
+      const mockAnalysis: AnalysisResult = {
+        errors: [
+          'Missing semicolon at line 2',
+          'Unused variable "x" at line 5'
+        ],
+        suggestions: [
+          'Consider using const instead of let for variables that are not reassigned',
+          'Simplify the conditional logic using ternary operator'
+        ],
+        score: 85
+      };
+      setAnalysisResult(mockAnalysis);
+      setIsLoading(false);
+    }, 1500);
+  };
+
+  const startExercise = (exercise: Exercise) => {
+    setSelectedExercise(exercise);
+    setCode(exercise.starterCode);
+    setAnalysisResult(null);
+    setCurrentView('editor');
+  };
+
+  const startTutorial = (tutorial: Tutorial) => {
+    setSelectedTutorial(tutorial);
+    setCurrentView('tutorials');
+  };
+
+  const generateNewExercise = () => {
+    setIsLoading(true);
+    // Simulate exercise generation
+    setTimeout(() => {
+      const newExercise: Exercise = {
+        id: exercises.length + 1,
+        title: 'Reverse String',
+        description: 'Write a function that reverses a string without using built-in reverse methods.',
+        difficulty: 'beginner',
+        language: 'JavaScript',
+        starterCode: 'function reverseString(str) {\n  // Your code here\n}',
+        solution: 'function reverseString(str) {\n  let reversed = "";\n  for (let i = str.length - 1; i >= 0; i--) {\n    reversed += str[i];\n  }\n  return reversed;\n}'
+      };
+      setSelectedExercise(newExercise);
+      setCode(newExercise.starterCode);
+      setAnalysisResult(null);
+      setIsLoading(false);
+    }, 1000);
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-50 text-gray-900">
+      {/* Header */}
+      <header className="bg-indigo-600 text-white shadow-md">
+        <div className="container mx-auto px-4 py-4 flex justify-between items-center">
+          <div className="flex items-center space-x-2">
+            <Shield className="h-8 w-8" />
+            <h1 className="text-2xl font-bold">CodeMaster</h1>
+          </div>
+          <nav className="flex space-x-6">
+            <button 
+              onClick={() => setCurrentView('dashboard')}
+              className={`px-3 py-2 rounded-md ${currentView === 'dashboard' ? 'bg-indigo-700' : 'hover:bg-indigo-500'}`}
+            >
+              Dashboard
+            </button>
+            <button 
+              onClick={() => setCurrentView('exercises')}
+              className={`px-3 py-2 rounded-md ${currentView === 'exercises' ? 'bg-indigo-700' : 'hover:bg-indigo-500'}`}
+            >
+              Exercises
+            </button>
+            <button 
+              onClick={() => setCurrentView('tutorials')}
+              className={`px-3 py-2 rounded-md ${currentView === 'tutorials' ? 'bg-indigo-700' : 'hover:bg-indigo-500'}`}
+            >
+              Tutorials
+            </button>
+          </nav>
+          <div className="flex items-center space-x-4">
+            <div className="bg-indigo-500 rounded-full h-10 w-10 flex items-center justify-center">
+              <Users className="h-5 w-5" />
+            </div>
+            <span>Student</span>
+          </div>
+        </div>
+      </header>
+
+      <main className="container mx-auto px-4 py-8">
+        {currentView === 'dashboard' && (
+          <div className="space-y-8">
+            <section className="bg-white rounded-xl shadow-md p-6">
+              <h2 className="text-2xl font-bold mb-4">Welcome to CodeMaster</h2>
+              <p className="text-gray-700 mb-6">
+                Your personal programming education platform with real-time code analysis, error detection, and personalized learning paths.
+              </p>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div className="bg-indigo-50 p-4 rounded-lg">
+                  <div className="bg-indigo-100 p-3 rounded-full inline-block mb-3">
+                    <Play className="h-6 w-6 text-indigo-600" />
+                  </div>
+                  <h3 className="font-semibold text-lg mb-2">Interactive Tutorials</h3>
+                  <p className="text-gray-600">Step-by-step guides to learn programming concepts with hands-on practice.</p>
+                </div>
+                <div className="bg-green-50 p-4 rounded-lg">
+                  <div className="bg-green-100 p-3 rounded-full inline-block mb-3">
+                    <Check className="h-6 w-6 text-green-600" />
+                  </div>
+                  <h3 className="font-semibold text-lg mb-2">Smart Exercises</h3>
+                  <p className="text-gray-600">Practice with automatically generated exercises tailored to your skill level.</p>
+                </div>
+                <div className="bg-purple-50 p-4 rounded-lg">
+                  <div className="bg-purple-100 p-3 rounded-full inline-block mb-3">
+                    <Shield className="h-6 w-6 text-purple-600" />
+                  </div>
+                  <h3 className="font-semibold text-lg mb-2">Code Analysis</h3>
+                  <p className="text-gray-600">Get instant feedback on your code with detailed error reports and suggestions.</p>
+                </div>
+              </div>
+            </section>
+
+            <section className="bg-white rounded-xl shadow-md p-6">
+              <h2 className="text-2xl font-bold mb-4">Recommended for You</h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="border rounded-lg p-4">
+                  <h3 className="font-semibold text-lg mb-2">Try an Exercise</h3>
+                  <p className="text-gray-600 mb-4">Test your skills with a new coding challenge.</p>
+                  <button 
+                    onClick={generateNewExercise}
+                    className="bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700 flex items-center"
+                  >
+                    Generate Exercise <ArrowRight className="ml-2 h-4 w-4" />
+                  </button>
+                </div>
+                <div className="border rounded-lg p-4">
+                  <h3 className="font-semibold text-lg mb-2">Continue Learning</h3>
+                  <p className="text-gray-600 mb-4">Pick up where you left off in your latest tutorial.</p>
+                  <button 
+                    onClick={() => startTutorial(tutorials[0])}
+                    className="bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700 flex items-center"
+                  >
+                    Resume Tutorial <ArrowRight className="ml-2 h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            <section className="bg-white rounded-xl shadow-md p-6">
+              <h2 className="text-2xl font-bold mb-4">Your Progress</h2>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div className="text-center p-4 border rounded-lg">
+                  <div className="text-3xl font-bold text-indigo-600 mb-2">12</div>
+                  <div className="text-gray-600">Exercises Completed</div>
+                </div>
+                <div className="text-center p-4 border rounded-lg">
+                  <div className="text-3xl font-bold text-green-600 mb-2">85%</div>
+                  <div className="text-gray-600">Average Score</div>
+                </div>
+                <div className="text-center p-4 border rounded-lg">
+                  <div className="text-3xl font-bold text-purple-600 mb-2">8</div>
+                  <div className="text-gray-600">Tutorials Finished</div>
+                </div>
+              </div>
+            </section>
+          </div>
+        )}
+
+        {currentView === 'editor' && (
+          <div className="bg-white rounded-xl shadow-md overflow-hidden">
+            <div className="bg-gray-100 px-6 py-3 border-b flex justify-between items-center">
+              <h2 className="text-xl font-semibold">
+                {selectedExercise?.title}
+              </h2>
+              <div className="flex space-x-2">
+                <button 
+                  onClick={analyzeCode}
+                  disabled={isLoading}
+                  className="bg-indigo-600 text-white px-4 py-1 rounded-md hover:bg-indigo-700 disabled:opacity-50 flex items-center"
+                >
+                  {isLoading ? 'Analyzing...' : 'Analyze Code'} <Shield className="ml-2 h-4 w-4" />
+                </button>
+                <button 
+                  onClick={() => setCurrentView('exercises')}
+                  className="border border-gray-300 px-4 py-1 rounded-md hover:bg-gray-100"
+                >
+                  Back to Exercises
+                </button>
+              </div>
+            </div>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 p-6">
+              <div>
+                <h3 className="font-medium mb-2">Code Editor</h3>
+                <div className="border rounded-md overflow-hidden">
+                  <textarea
+                    value={code}
+                    onChange={(e) => setCode(e.targetValue)}
+                    className="w-full h-96 font-mono p-4 text-sm focus:outline-none resize-none"
+                    spellCheck="false"
+                  />
+                </div>
+              </div>
+              <div>
+                <h3 className="font-medium mb-2">Analysis Results</h3>
+                {isLoading ? (
+                  <div className="flex justify-center items-center h-96">
+                    <div className="animate-pulse text-gray-500">Analyzing your code...</div>
+                  </div>
+                ) : analysisResult ? (
+                  <div className="space-y-4">
+                    <div className="bg-white border rounded-md p-4">
+                      <h4 className="font-medium text-lg mb-2 flex items-center">
+                        <Shield className="h-5 w-5 text-indigo-600 mr-2" />
+                        Score: {analysisResult.score}/100
+                      </h4>
+                      <div className="w-full bg-gray-200 rounded-full h-2.5">
+                        <div 
+                          className="bg-indigo-600 h-2.5 rounded-full" 
+                          style={{ width: `${analysisResult.score}%` }}
+                        ></div>
+                      </div>
+                    </div>
+
+                    {analysisResult.errors.length > 0 && (
+                      <div className="bg-red-50 border border-red-200 rounded-md p-4">
+                        <h4 className="font-medium text-lg mb-2 flex items-center">
+                          <X className="h-5 w-5 text-red-600 mr-2" />
+                          Errors ({analysisResult.errors.length})
+                        </h4>
+                        <ul className="list-disc list-inside space-y-1">
+                          {analysisResult.errors.map((error, index) => (
+                            <li key={index} className="text-red-600">{error}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+
+                    {analysisResult.suggestions.length > 0 && (
+                      <div className="bg-blue-50 border border-blue-200 rounded-md p-4">
+                        <h4 className="font-medium text-lg mb-2 flex items-center">
+                          <Check className="h-5 w-5 text-blue-600 mr-2" />
+                          Suggestions ({analysisResult.suggestions.length})
+                        </h4>
+                        <ul className="list-disc list-inside space-y-1">
+                          {analysisResult.suggestions.map((suggestion, index) => (
+                            <li key={index} className="text-blue-600">{suggestion}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <div className="flex flex-col items-center justify-center h-96 text-center text-gray-500 border rounded-md p-6">
+                    <Shield className="h-12 w-12 mb-4 opacity-50" />
+                    <p>Your code analysis will appear here after you run the analyzer.</p>
+                    <p className="mt-2">We'll provide error detection, debugging suggestions, and a quality score.</p>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {currentView === 'exercises' && (
+          <div className="space-y-6">
+            <div className="bg-white rounded-xl shadow-md p-6">
+              <div className="flex justify-between items-center mb-6">
+                <h2 className="text-2xl font-bold">Coding Exercises</h2>
+                <button 
+                  onClick={generateNewExercise}
+                  className="bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700"
+                >
+                  Generate New Exercise
+                </button>
+              </div>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {exercises.map((exercise) => (
+                  <div key={exercise.id} className="border rounded-lg overflow-hidden hover:shadow-md transition-shadow">
+                    <div className="p-5">
+                      <div className="flex justify-between items-start mb-3">
+                        <h3 className="font-semibold text-lg">{exercise.title}</h3>
+                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                          exercise.difficulty === 'beginner' ? 'bg-green-100 text-green-800' :
+                          exercise.difficulty === 'intermediate' ? 'bg-yellow-100 text-yellow-800' :
+                          'bg-red-100 text-red-800'
+                        }`}>
+                          {exercise.difficulty}
+                        </span>
+                      </div>
+                      <p className="text-gray-600 text-sm mb-4">{exercise.description}</p>
+                      <div className="flex items-center text-sm text-gray-500 mb-4">
+                        <span className="flex items-center">
+                          <Clock className="h-4 w-4 mr-1" /> 15-30 min
+                        </span>
+                         ⬤
